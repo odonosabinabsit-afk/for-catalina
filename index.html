@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Catalina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000; --ink:#f1ebe4; --muted:#8d857c; --line:#2a2624; --rose:#c9a0a0; --panel:#0c0b0b;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Jost","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:20px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50% at 50% 0%,rgba(201,160,160,.10),transparent 70%);pointer-events:none}
+.stage{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;position:relative}
+.stage.on{display:flex;animation:in 1.2s ease both}
+@keyframes in{from{opacity:0}to{opacity:1}}
+h1{font-weight:400;font-style:italic;font-size:clamp(44px,9vw,84px);line-height:1.05;margin:0 0 20px;letter-spacing:-.01em}
+h2{font-weight:400;font-size:clamp(26px,5vw,36px);line-height:1.3;margin:0 0 28px;max-width:18em}
+p.sub{font-family:var(--sans);font-weight:300;font-size:15px;letter-spacing:.04em;color:var(--muted);margin:0 0 40px;max-width:30em}
+button{font:inherit;cursor:pointer}
+.btn{font-family:var(--sans);font-weight:300;font-size:15px;letter-spacing:.08em;color:var(--ink);background:none;border:1px solid var(--rose);padding:14px 36px;border-radius:999px;transition:background .3s,color .3s}
+.btn:hover,.btn:focus-visible{background:var(--rose);color:#000;outline:none}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+
+.thread{display:flex;gap:10px;margin-bottom:44px}
+.thread i{width:36px;height:1px;background:var(--line);transition:background .6s,height .6s}
+.thread i.done{background:var(--rose);height:2px}
+.count{font-family:var(--sans);font-weight:300;font-size:13px;letter-spacing:.1em;color:var(--muted);margin:-28px 0 36px}
+
+.opts{display:grid;gap:12px;width:100%;max-width:440px}
+.opt{font-family:var(--serif);font-size:21px;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 22px;transition:border-color .3s,background .3s}
+.opt:hover{border-color:var(--rose)}
+.opt.ok{border-color:var(--rose);background:rgba(201,160,160,.14)}
+.opt.no{border-color:#6b4a4a;animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.note{min-height:30px;margin:26px 0;font-style:italic;color:var(--rose);font-size:20px}
+
+.date{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.date input{width:76px;background:none;border:0;border-bottom:1px solid var(--rose);color:var(--ink);font-family:var(--serif);font-size:34px;text-align:center;padding:4px 0;border-radius:0}
+.date input.y{width:92px}
+.date span{font-size:30px;color:var(--muted)}
+.date.bad{animation:shake .45s}
+
+#letter{justify-content:flex-start;padding-top:12vh;padding-bottom:16vh}
+.paper{max-width:620px;text-align:left}
+.paper .from{font-style:italic;color:var(--muted);margin:0 0 56px;font-size:19px}
+.paper p{margin:0 0 1.5em;opacity:0;transform:translateY(10px);transition:opacity 1.4s ease,transform 1.4s ease}
+.paper p.show{opacity:1;transform:none}
+.final{margin-top:72px;text-align:center;max-width:620px}
+.final .yes{font-style:italic;font-size:clamp(34px,7vw,58px);line-height:1.15;margin:0 0 24px}
+.final .sig{font-style:italic;color:var(--rose);font-size:26px;margin:0}
+.final>*{opacity:0;transition:opacity 2s ease}
+.final.show>*{opacity:1}
+.final.show .sig{transition-delay:1.6s}
+.heart{width:26px;height:26px;margin:0 auto 34px;display:block;fill:none;stroke:var(--rose);stroke-width:1.2}
+
+.dust{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.dust b{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--rose);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:.5}100%{opacity:0;transform:translateY(-105vh)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.paper p,.final>*{opacity:1;transform:none}}
+@media(max-width:480px){body{font-size:18px}.opt{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="dust" id="dust" aria-hidden="true"></div>
+
+<section class="stage on" id="s-intro">
+  <h1>Catalina,</h1>
+  <p class="sub">There is something I want to tell you. Before you read it, I have five questions. Answer them honestly.</p>
+  <button class="btn" id="start">Begin</button>
+</section>
+
+<section class="stage" id="s-quiz">
+  <div class="thread" id="thread"></div>
+  <p class="count" id="count"></p>
+  <h2 id="q"></h2>
+  <div class="opts" id="opts"></div>
+  <div class="note" id="note" aria-live="polite"></div>
+</section>
+
+<section class="stage" id="s-date">
+  <h2>One last thing. What is today’s date?</h2>
+  <p class="sub">Month, day, year.</p>
+  <div class="date" id="date">
+    <input id="dm" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month">
+    <span>/</span>
+    <input id="dd" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day">
+    <span>/</span>
+    <input id="dy" class="y" inputmode="numeric" maxlength="4" placeholder="YY" aria-label="Year">
+  </div>
+  <div class="note" id="dnote" aria-live="polite"></div>
+  <button class="btn" id="open">Open</button>
+</section>
+
+<section class="stage" id="letter">
+  <div class="paper" id="paper">
+    <p class="from">For Catalina, from Sab</p>
+    <p>You’ve been in my life for 92 days, and if I’m being honest, these have been some of the happiest days of my life since I met you. You brought so much light back into my life. You added happiness to it in ways I never expected, made me feel seen and appreciated, and reminded me that I don’t have to feel alone in this world.</p>
+    <p>I love how patient you are with me, how you never make me feel like I have to rush into anything, and how you always remind me that you’ll wait for me no matter how long it takes, even if it takes forever. You have no idea how much that means to me. I think I fell for you even more the moment you told me that you wanted to learn everything about me because you wanted to know me better. Something about hearing that made me feel so loved, and it honestly made me soft for you in ways I can’t even explain.</p>
+    <p>And now, I want you to know just how much I’ve fallen for you, how much I love you, and how willing I am to give you the same love you’ve been giving me. I want to love you just as gently, patiently, and wholeheartedly as you love me. I want to give you the same effort, reassurance, care, and understanding that you’ve given me. I want to make you feel appreciated, valued, and loved, just as you always make me feel. I want to be someone who brings happiness into your life, someone you can feel safe with, and someone who makes you feel that you are never alone, too.</p>
+    <p>I may not always know the perfect words to express what I feel, but I hope my actions will always speak for me. I want to keep learning you, understanding you, and appreciating every little thing about you. I want to give this the time it deserves and make every moment we share count.</p>
+    <p>Crossing paths with you has been one of the greatest blessings I’ve ever received. And if there’s one thing I hope you never doubt, it’s how grateful I am that I met you, how much you mean to me, and how genuinely happy I am to have you in my life.</p>
+  </div>
+  <div class="final" id="final">
+    <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.300 0 5.400 3.200 4.200 6.600-1.700 4.800-9.200 9.400-9.200 9.400z"/></svg>
+    <p class="yes">Yes, Catalina.<br>I’d love to be your girlfriend.</p>
+    <p class="sig">Sab</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var Q=[
+    {q:"What is my favorite color?",o:["White","Black","Pink","Green"],a:1,r:"Of course."},
+    {q:"What is my favorite snack during exam week?",o:["Chips","Instant noodles","Chocolate","Fruit"],a:2,r:"You know me."},
+    {q:"What is my favorite way of spending my free time?",o:["Sleeping","Gaming","Reading","Going out"],a:0,r:"Rest comes first."},
+    {q:"What kind of effort would mean the most to me?",o:["Big, grand gestures","Expensive gifts","Consistent small efforts without having to ask","Public declarations"],a:2,r:"Exactly that."},
+    {q:"Who do I like the most?",o:["You","Definitely you","Only you"],a:-1,r:"There was never another answer."}
+  ];
+  var i=0,locked=false;
+  function show(id){
+    document.querySelectorAll(".stage").forEach(function(s){s.classList.remove("on")});
+    $(id).classList.add("on"); window.scrollTo(0,0);
+  }
+  function thread(){
+    $("thread").innerHTML=Q.map(function(_,n){return '<i class="'+(n<i?'done':'')+'"></i>'}).join("");
+    $("count").textContent=(Math.min(i,Q.length-1)+1)+" of "+Q.length;
+  }
+  function render(){
+    var c=Q[i]; locked=false; thread(); $("note").textContent="";
+    $("q").textContent=c.q; $("opts").innerHTML="";
+    c.o.forEach(function(t,n){
+      var b=document.createElement("button"); b.className="opt"; b.type="button"; b.textContent=t;
+      b.addEventListener("click",function(){pick(b,n)}); $("opts").appendChild(b);
+    });
+  }
+  function pick(b,n){
+    if(locked)return; var c=Q[i];
+    if(c.a===-1||n===c.a){
+      locked=true; b.classList.add("ok"); $("note").textContent=c.r; i++;
+      setTimeout(function(){
+        if(i<Q.length){render()}else{show("s-date");$("dm").focus()}
+      },1300);
+    }else{
+      b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
+      $("note").textContent="Not quite. Try again.";
+    }
+  }
+  $("start").addEventListener("click",function(){i=0;show("s-quiz");render()});
+
+  ["dm","dd","dy"].forEach(function(id,n,arr){
+    $(id).addEventListener("input",function(){
+      this.value=this.value.replace(/\D/g,"");
+      if(n<2&&this.value.length===2)$(arr[n+1]).focus();
+    });
+    $(id).addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+  });
+  function check(){
+    var m=+$("dm").value,d=+$("dd").value,y=$("dy").value;
+    if(m===12&&d===4&&(y==="26"||y==="2026")){ openLetter() }
+    else{
+      var el=$("date"); el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad");
+      $("dnote").textContent="That isn’t the date. Think about today.";
+    }
+  }
+  $("open").addEventListener("click",check);
+
+  function openLetter(){
+    show("letter");
+    var ps=document.querySelectorAll(".paper p"),t=900;
+    var calm=window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    ps.forEach(function(p,n){
+      setTimeout(function(){
+        p.classList.add("show");
+        if(n>0&&calm)p.scrollIntoView({behavior:"smooth",block:"center"});
+      },t);
+      t+= n===0?1800:Math.max(5000,p.textContent.length*38);
+    });
+    setTimeout(function(){
+      var f=$("final"); f.classList.add("show");
+      if(calm)f.scrollIntoView({behavior:"smooth",block:"center"});
+    },t+800);
+  }
+
+  var d=$("dust");
+  for(var k=0;k<22;k++){
+    var b=document.createElement("b");
+    b.style.left=Math.random()*100+"%";
+    b.style.animationDuration=(14+Math.random()*16)+"s";
+    b.style.animationDelay=(-Math.random()*20)+"s";
+    d.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
